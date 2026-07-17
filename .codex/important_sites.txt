@@ -1,0 +1,4 @@
+(Example)
+nwnlexicon.com - A comprehensive resource for Neverwinter Nights, including the aurora toolset, scripting guides, and a community forum.
+forum.neverwintervault.org - A community forum for Neverwinter Nights, where users can share mods, ask for help, and discuss the game.
+nwn.wiki - A wiki dedicated to Neverwinter Nights, containing information on gameplay mechanics, items, spells, and more.

@@ -1,0 +1,21 @@
+{
+  "collection_name": "program_name_ai_docs",
+  "persist_directory": ".codex/doc_index/chroma",
+  "embedding": {
+    "provider": "local_sentence_transformer",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "batch_size": 32
+  },
+  "chunking": {
+    "target_chars": 1800,
+    "overlap_chars": 220
+  },
+  "include": [
+    
+  ],
+  "exclude": [
+    ".git/**",
+    ".codex/doc_index/**"
+    
+  ]
+}

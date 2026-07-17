@@ -1,0 +1,15 @@
+{
+  "agents": [
+    {
+      "agent_id": "",
+      "task_id": "",
+      "role": "",
+      "branch": "",
+      "status": "",
+      "spawned_at": "",
+      "destroyed_at": "",
+      "result": "",
+      "report": ""
+    }
+  ]
+}

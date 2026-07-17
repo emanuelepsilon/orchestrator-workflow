@@ -1,0 +1,4 @@
+(Example)
+nwn_game_folder="C:\Program Files (x86)\Steam\steamapps\common\Neverwinter Nights\"
+nwn_texture_folders="texturepacks\xp2_tex_tpa.erf", "texturepacks\xp1_tex_tpa.erf", "texturepacks\textures_tpa.erf", "texturepacks\tiles_tpa.erf"
+

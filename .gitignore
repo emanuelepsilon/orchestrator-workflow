@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+__pycache__/
+*.pyc
+.venv/
+venv/
+.chroma/
+chroma/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+Thumbs.db

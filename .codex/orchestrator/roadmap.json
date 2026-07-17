@@ -1,0 +1,1214 @@
+{
+  "north_star": "Build an editor-first modular CRPG engine with procedural map authoring, 3D placeables, materials, navmesh tooling, runtime export, and scriptable automation.",
+  "active_agent_limit": 5,
+  "tasks": [
+    {
+      "id": "T1",
+      "status": "completed",
+      "owner": "api-transport",
+      "description": "Add a local single-shot ge_editor_cli process runner over EditorApi.",
+      "dependencies": [
+        "EditorApi::dispatch_json"
+      ],
+      "acceptance": [
+        "Reads JSON from stdin or --request <path>.",
+        "Loads or creates default registry and placeables.",
+        "Emits one JSON response.",
+        "Documents exit codes.",
+        "Has headless tests."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-25"
+    },
+    {
+      "id": "T10",
+      "status": "pending",
+      "owner": "assets-team",
+      "description": "Implement glTF 2.0 importer for models, animations, and materials.",
+      "dependencies": [
+        "AssetRegistry"
+      ],
+      "acceptance": [
+        "Parse glTF 2.0 JSON structure.",
+        "Load .bin buffer data.",
+        "Import meshes with vertex positions, normals, UVs.",
+        "Import materials with PBR properties.",
+        "Import animations and skinning data.",
+        "Create PlaceableInstance preview meshes.",
+        "Add headless tests for importer."
+      ],
+      "blocked_by": [],
+      "priority": "high"
+    },
+    {
+      "id": "T11",
+      "status": "pending",
+      "owner": "map-team",
+      "description": "Enhance map editor with procedural terrain generation and wall tools.",
+      "dependencies": [
+        "MapDocument",
+        "EditorApi"
+      ],
+      "acceptance": [
+        "Implement fractal noise terrain generation.",
+        "Add brush tools for terrain painting.",
+        "Generate wall segments from tile boundaries.",
+        "Add wall material binding support.",
+        "Implement perimeter wall generation algorithm.",
+        "Add map editor UI controls for generation parameters."
+      ],
+      "blocked_by": [],
+      "priority": "high"
+    },
+    {
+      "id": "T12",
+      "status": "pending",
+      "owner": "editor-team",
+      "description": "Add material editor UI and shader override system.",
+      "dependencies": [
+        "AssetRegistry",
+        "EditorSession"
+      ],
+      "acceptance": [
+        "Material browser panel in ImGui.",
+        "Material property editor (PBR workflow).",
+        "Shader override UI for placeables.",
+        "Material preview in asset browser.",
+        "Save/load material overrides to project files."
+      ],
+      "blocked_by": [
+        "T10"
+      ],
+      "priority": "medium"
+    },
+    {
+      "id": "T13",
+      "status": "pending",
+      "owner": "map-team",
+      "description": "Implement navmesh generation and editor tools.",
+      "dependencies": [
+        "MapDocument",
+        "Recast/Detour integration"
+      ],
+      "acceptance": [
+        "Integrate Recast/Detour library.",
+        "Generate navmesh from terrain geometry.",
+        "Navmesh editing tools in editor.",
+        "Off-mesh links for portals/doors.",
+        "Navmesh visualization in Scene View.",
+        "Export navmesh for runtime use."
+      ],
+      "blocked_by": [
+        "T11"
+      ],
+      "priority": "high"
+    },
+    {
+      "id": "T14",
+      "status": "accepted",
+      "owner": "narrative-team",
+      "description": "Implement narrative system foundation (quests, dialogue, journal); reclassified as foundation-only on 2026-05-01, not the complete narrative editor milestone.",
+      "dependencies": [
+        "EditorApi",
+        "SQLite workspace"
+      ],
+      "acceptance": [
+        "Quest definition schema and storage.",
+        "Dialogue graph data model.",
+        "Quest stage management and objectives.",
+        "Dialogue node/edge system.",
+        "Journal entry system.",
+        "Editor UI for quest/dialogue editing.",
+        "Localization support with ICU MessageFormat."
+      ],
+      "blocked_by": [],
+      "priority": "medium",
+      "completed_at": "2026-04-28"
+    },
+    {
+      "id": "T2",
+      "status": "completed",
+      "owner": "tests-quality",
+      "description": "Split tests by subsystem and isolate temp-file usage.",
+      "dependencies": [
+        "tests/test_main.cpp"
+      ],
+      "acceptance": [
+        "Core, persistence, editor-core, and editor-api suites exist or are staged.",
+        "Persistence tests use unique temp roots.",
+        "No-UI build passes the headless suites."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-25"
+    },
+    {
+      "id": "T3",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Add rebuildable Chroma documentation index tooling for AI-oriented project retrieval.",
+      "dependencies": [
+        "tools/doc_index/seed_records.jsonl",
+        "tools/doc_index/index.py",
+        "tools/doc_index/query.py"
+      ],
+      "acceptance": [
+        "Builds a local ignored Chroma cache from committed source records and selected repo files.",
+        "Supports natural-language queries over functions, API commands, tests, source files, and project data.",
+        "Keeps generated vector database artifacts out of git.",
+        "Validated retrieval with representative queries and a gpt-5.4-mini medium advisor check."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26",
+      "commit": "dc6fc60"
+    },
+    {
+      "id": "T4",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Define the WebSocket or streaming transport compatibility boundary over EditorApi before implementation.",
+      "dependencies": [
+        "EditorApi envelope contract",
+        "ge_editor_cli transport behavior"
+      ],
+      "acceptance": [
+        "Choose whether streaming is a contained transport addition or an EditorApi contract change.",
+        "Specify request/response/event framing and error behavior.",
+        "Identify tests required before executor implementation."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T5",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Coalesce brush-driven and API delete-many placeable erases into one undo history entry.",
+      "dependencies": [
+        "DeletePlaceableCommand",
+        "PlaceableDeleteManyRequest"
+      ],
+      "acceptance": [
+        "Brush erasing multiple placeables creates one undo entry.",
+        "API delete-many creates one undo entry for all existing requested placeables.",
+        "Undo restores deleted placeables in original order and restores previous selection.",
+        "Editor-core and editor-api tests cover grouped behavior."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T6",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Add a headless streaming transport-core dispatcher over EditorApi envelopes.",
+      "dependencies": [
+        "EditorApi::dispatch_json",
+        "docs/streaming-transport-contract.md"
+      ],
+      "acceptance": [
+        "Dispatches request stream messages through EditorApi.",
+        "Returns response-wrapped EditorApi envelopes.",
+        "Handles ping/pong without touching EditorApi.",
+        "Returns transport errors for malformed messages without mutating session state.",
+        "Shares one EditorSession history across sequential stream requests.",
+        "Editor-api tests cover transport-core behavior."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T7",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Expose the streaming dispatcher through dependency-free ge_editor_cli --stream NDJSON mode.",
+      "dependencies": [
+        "dispatch_stream_message",
+        "ge_editor_cli_runner"
+      ],
+      "acceptance": [
+        "Reads one stream message per non-empty stdin line.",
+        "Writes one compact JSON reply per stdout line.",
+        "Bootstraps one shared EditorSession for the stream lifetime.",
+        "Keeps running after malformed JSON lines by emitting a transport error.",
+        "Rejects --stream combined with --request.",
+        "Editor-api tests cover stream CLI behavior."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T8",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Expose the streaming dispatcher through a local loopback WebSocket host.",
+      "dependencies": [
+        "dispatch_stream_message",
+        "WebSocket++ 0.8.2",
+        "standalone Asio 1.30.2"
+      ],
+      "acceptance": [
+        "Builds as optional GE_ENABLE_WEBSOCKET_TRANSPORT CMake targets.",
+        "Adds ge_editor_ws bound to 127.0.0.1.",
+        "Supports --port <port> with default port 8765.",
+        "Gives each connection one bootstrapped EditorSession.",
+        "Routes text payloads through dispatch_stream_message.",
+        "Returns transport errors for malformed payloads while keeping the connection usable.",
+        "Headless WebSocket tests cover ping/pong, API dispatch, shared history, and malformed payload recovery."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T9",
+      "status": "completed",
+      "owner": "helix",
+      "description": "Add session.state_changed event emission after successful mutating commands in streaming transports.",
+      "dependencies": [
+        "dispatch_stream_message",
+        "streaming-transport-contract"
+      ],
+      "acceptance": [
+        "dispatch_stream_message returns both response and event for mutating commands.",
+        "Event type is session.state_changed with payload object.",
+        "Only commands that modify state trigger the event (map, placeable, history, project commands).",
+        "Non-mutating commands (ping) do not emit events.",
+        "CLI NDJSON and WebSocket transports handle multiple returned messages."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-04-26"
+    },
+    {
+      "id": "T15",
+      "status": "completed",
+      "owner": "map-team",
+      "description": "Integrate fractal noise terrain generation into map editor workflow",
+      "dependencies": [],
+      "acceptance": [
+        "Fractal noise generates terrain when enabled",
+        "UI changes update config values",
+        "Regenerate uses fractal generator when flag is set"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "high"
+    },
+    {
+      "id": "T16",
+      "status": "completed",
+      "owner": "map-team",
+      "description": "Fix wall geometry to one-sided plains along map edges",
+      "dependencies": [
+        "T15"
+      ],
+      "acceptance": [
+        "Walls are thin plains instead of cubes",
+        "Perimeter only flag generates outer boundary walls",
+        "One-sided flag extrudes only edge normal direction"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "high"
+    },
+    {
+      "id": "T17",
+      "status": "completed",
+      "owner": "editor-team",
+      "description": "Fix seed handling for random generation and custom seed input",
+      "dependencies": [
+        "T15"
+      ],
+      "acceptance": [
+        "Random seed generated on regenerate",
+        "Custom seed input field added",
+        "Seed slider visible for all layout modes"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "high"
+    },
+    {
+      "id": "T18",
+      "status": "completed",
+      "owner": "editor-team",
+      "description": "Fix File Explorer crashes and UI crowding",
+      "dependencies": [],
+      "acceptance": [
+        "List button no longer crashes",
+        "Folder navigation no longer crashes",
+        "UI uses map instead of unordered_map",
+        "Row height and icon width increased"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "critical"
+    },
+    {
+      "id": "T19",
+      "status": "completed",
+      "owner": "editor-team",
+      "description": "Modernize GUI/ImGui styling and DPI scaling",
+      "dependencies": [],
+      "acceptance": [
+        "Custom color palette applied",
+        "DPI scaling enabled",
+        "Legacy Columns replaced with Table",
+        "Font loading added"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "medium"
+    },
+    {
+      "id": "T20",
+      "status": "completed",
+      "owner": "editor-team",
+      "description": "Fix map save/load per filename and add templates",
+      "dependencies": [
+        "T15"
+      ],
+      "acceptance": [
+        "Per-filename save/load API added",
+        "Blank and forest templates created",
+        "Map listing command added",
+        "UI dropdown for map selection"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "high"
+    },
+    {
+      "id": "T21",
+      "status": "completed",
+      "owner": "narrative-team",
+      "description": "Implement quest editor node system per technical design",
+      "dependencies": [],
+      "acceptance": [
+        "Phase0 persistence stabilized",
+        "Phase1 graph canvas implemented",
+        "NarrativeGraphCanvas extracted",
+        "Missing API endpoints added",
+        "Unsafe strcpy replaced"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "high"
+    },
+    {
+      "id": "T22",
+      "status": "completed",
+      "owner": "map-team",
+      "description": "Fix map editor color saturation mismatch",
+      "dependencies": [
+        "T15"
+      ],
+      "acceptance": [
+        "Gamma correction applied to map editor colors",
+        "Alpha values increased to reduce washout",
+        "Consistent linear color space with scene view"
+      ],
+      "completed_at": "2026-04-28",
+      "priority": "medium"
+    },
+    {
+      "id": "T23",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Restore buildability after narrative/map/editor integration drift.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T14",
+        "T20",
+        "T21"
+      ],
+      "acceptance": [
+        "UI and no-UI Debug builds compile.",
+        "Public EditorApi request structs match implementation.",
+        "SQLite target configures in no-UI builds.",
+        "Remaining failures are isolated and recorded."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-01",
+      "priority": "critical"
+    },
+    {
+      "id": "T24",
+      "status": "accepted",
+      "owner": "narrative-persistence-validation",
+      "description": "Stabilize narrative authoring SQLite round trips and validation.",
+      "branch": "agent/T24-executor-narrative-persistence-validation",
+      "dependencies": [
+        "T23"
+      ],
+      "acceptance": [
+        "Quest, stage, edge, objective, dialogue graph, node, and link round trips are covered.",
+        "NarrativeSqLiteStore::validate loads current project state and runs NarrativeValidator.",
+        "Runtime state remains separate from authoring persistence."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-01",
+      "priority": "high"
+    },
+    {
+      "id": "T25",
+      "status": "accepted",
+      "owner": "narrative-graph-ui",
+      "description": "Advance shared quest/dialogue graph canvas and UI state toward the first visual milestone.",
+      "branch": "agent/T25-executor-narrative-graph-ui",
+      "dependencies": [
+        "T23",
+        "T24"
+      ],
+      "acceptance": [
+        "Shared canvas supports stable nodes, visible ports, links, hit testing, panning, zooming, and context menus.",
+        "Quest Tree and Dialogue Tree modes share the canvas view model.",
+        "Graph changes use explicit intents or callbacks rather than mutating transient views."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-01",
+      "priority": "high"
+    },
+    {
+      "id": "T26",
+      "status": "accepted",
+      "owner": "helix",
+      "description": "Validate narrative build/UI recovery and fix remaining editor-api stream-mode failures.",
+      "branch": "agent/T26-validator-narrative-build-ui",
+      "dependencies": [
+        "T23",
+        "T24",
+        "T25"
+      ],
+      "acceptance": [
+        "Full UI ctest run completes without ge_tests_editor_api hang.",
+        "Stream-mode event assertions match the current response-plus-event contract.",
+        "Narrative graph UI receives a local smoke pass. Deferred to interactive QA."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-01",
+      "priority": "critical"
+    },
+    {
+      "id": "T27",
+      "status": "accepted",
+      "owner": "narrative-team",
+      "description": "Implement Phase4: API and undo/redo for narrative operations per technical design document.",
+      "dependencies": [
+        "T24",
+        "T25"
+      ],
+      "acceptance": [
+        "NarrativeCommands.hpp/cpp created with all required command classes",
+        "EditorApi narrative endpoints added for stage, edge, dialogue CRUD",
+        "All mutations route through editor-core commands",
+        "Undo/redo support for all narrative operations",
+        "session.state_changed events emitted for mutating commands"
+      ],
+      "completed_at": "2026-05-01",
+      "priority": "high",
+      "notes": "Fully accepted with runtime verification; ge_editor.exe runs without ImGui assertion crash after removing custom font loading."
+    },
+    {
+      "id": "T28",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Improve narrative graph editor usability after outside-agent edits: split quest/dialogue UI state, add multi-node selection and group drag, and document the separate dialogue workflow.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T25",
+        "T27"
+      ],
+      "acceptance": [
+        "Quest Editor and Dialogue Editor use separate NarrativeEditorUiState instances.",
+        "Shared graph canvas supports multi-select and group drag pending move intents.",
+        "Dialogue Editor node/link create, move, link, and delete paths use editor-core commands.",
+        "Narrative design documentation records split editor state and multi-node drag behavior.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Interactive UI smoke validation is still recommended because ImGui graph interaction is not directly covered by automated tests."
+    },
+    {
+      "id": "T29",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Route dialogue graph and dialogue link API/UI operations through narrative commands and add undo regression coverage.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T27",
+        "T28"
+      ],
+      "acceptance": [
+        "Dialogue graph create, update, and delete use editor-core commands.",
+        "Dialogue link update uses an editor-core command.",
+        "Dialogue Editor graph create/delete uses editor-core commands.",
+        "Narrative undo/redo persists narrative project state after history operations.",
+        "Editor API regression tests cover dialogue graph and link undo behavior.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Inspector field edits and quest objectives still need command objects."
+    },
+    {
+      "id": "T30",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Route quest objective API/UI operations through narrative commands and add undo regression coverage.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T29"
+      ],
+      "acceptance": [
+        "Quest objective create, update, and delete use editor-core commands.",
+        "EditorApi objective create/update/delete routes through commands.",
+        "Quest Editor objective add/update/remove routes through commands.",
+        "Editor API regression tests cover objective update/delete undo behavior.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Inspector edits for quest, stage, edge, dialogue graph, dialogue node, and dialogue link scalar fields still need commit-style command routing."
+    },
+    {
+      "id": "T31",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Route quest, stage, and edge scalar API/UI inspector edits through narrative update commands.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T30"
+      ],
+      "acceptance": [
+        "Quest update has an editor-core command.",
+        "Quest edge update has an editor-core command.",
+        "EditorApi quest.update and edge.update route through commands.",
+        "Quest Editor quest, stage, and edge inspector edits route through commands.",
+        "Editor API regression tests cover quest and edge update undo behavior.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Dialogue graph, dialogue node, and dialogue link inspector scalar fields still need command routing; current ImGui command routing is immediate-per-change rather than commit-buffered."
+    },
+    {
+      "id": "T32",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Route Dialogue Editor inspector scalar edits through narrative update and move commands.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T31"
+      ],
+      "acceptance": [
+        "Dialogue graph inspector scalar edits route through UpdateDialogueGraphCommand.",
+        "Dialogue node inspector scalar edits route through UpdateDialogueNodeCommand or MoveDialogueNodeCommand.",
+        "Dialogue link inspector scalar edits route through UpdateDialogueLinkCommand.",
+        "Editor API regression tests cover dialogue graph and node update undo behavior.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Inspector edits now route through commands, but text inputs still generate immediate per-change undo entries rather than commit-buffered edits."
+    },
+    {
+      "id": "T33",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Add commit-buffered inspector text inputs for quest and dialogue graph editors.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T31",
+        "T32"
+      ],
+      "acceptance": [
+        "NarrativeEditorUiState owns per-window inspector text buffers.",
+        "Quest Editor text inspector fields commit update commands on edit deactivation instead of every keystroke.",
+        "Dialogue Editor text inspector fields commit update commands on edit deactivation instead of every keystroke.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Commit-buffered inspector text fields are in place. The UI relink now succeeds after closing the running ge_editor process. Full automated CTest suites still pass."
+    },
+    {
+      "id": "T34",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Fix narrative graph canvas containment, connector hit testing, quest metadata, and inspector foldouts.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T28",
+        "T33"
+      ],
+      "acceptance": [
+        "Canvas drawing is clipped to the internal graph surface.",
+        "Canvas panning and node move commits keep graph content inside the visible editor surface.",
+        "Output and input ports have enlarged hit regions and linking wins over node dragging.",
+        "Quest authoring data has a persisted metadata JSON field exposed in the Quest Editor and EditorApi.",
+        "Quest inspector sections are collapsible.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "Changes are inspired by Quest Machine's canvas-local node model and collapsible inspector sections. Interactive smoke validation is still recommended for exact mouse feel."
+    },
+    {
+      "id": "T35",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Add structured conditional quest journal entries for Infinity Engine-style journal authoring.",
+      "branch": "agent/T23-executor-build-recovery",
+      "dependencies": [
+        "T34"
+      ],
+      "acceptance": [
+        "Quest stages can own multiple journal entries with stable IDs.",
+        "Journal entries have header, body, lookup key ID, condition set ID, and sort order fields.",
+        "Journal entries persist through SQLite round trips.",
+        "Journal entry create, update, and delete use undoable editor commands and JSON API dispatch.",
+        "Quest Editor can add entries, edit fields, attach or create condition sets, and remove entries.",
+        "Quest graph nodes expose journal entries through an in-node dropdown with condition/lookup/body previews.",
+        "Full UI and no-UI CTest runs pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-02",
+      "priority": "high",
+      "notes": "This keeps legacy stage journal_text as compatibility text while adding structured journal entries for richer authoring. Manual UI smoke validation is still recommended for the in-node dropdown interaction."
+    },
+    {
+      "id": "T36",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Complete the Dialogue/Narrator node graph authoring pass with actors, richer dialogue fields, typed ports, validation, API, SQLite coverage, and documentation.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T35"
+      ],
+      "acceptance": [
+        "NarrativeProject includes DialogueActor records and richer dialogue graph/node/link authoring fields.",
+        "SQLite load/save round trips dialogue actors, metadata, menu/dialogue text, sequence, script, typed ports, priority, fallback, and compatibility aliases.",
+        "EditorApi exposes dialogue actor CRUD and extended graph/node/link fields through command-routed mutations.",
+        "Streaming mutating command list includes dialogue actor mutations.",
+        "Dialogue Editor exposes actor creation, typed node templates, typed link ports, and collapsible graph/node/link inspector sections.",
+        "Dialogue Editor exposes an authoring preview walker from the graph start node with condition-gated choices and effect summaries.",
+        "NarrativeValidator reports missing dialogue actor refs, unreachable dialogue nodes, invalid ports, condition-gate branch gaps, and action-node payload gaps.",
+        "UI and no-UI CTest suites pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "high",
+      "notes": "Automated tests cover persistence, API/undo, streaming classification, and validation. Manual UI smoke validation is still recommended for exact ImGui mouse feel and preview workflow; the runtime evaluator remains deferred."
+    },
+    {
+      "id": "T38",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Add structured Dialogue System condition/effect authoring and validation navigation.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T36"
+      ],
+      "acceptance": [
+        "Editor-core commands support condition clause and narrative effect create/update/delete with undo.",
+        "EditorApi dispatch supports structured condition/effect editing used by Dialogue Editor inspectors.",
+        "Streaming transport emits session.state_changed events for structured rule mutations.",
+        "Dialogue Entry and Link inspectors expose dropdown-authored condition/effect rows instead of raw set IDs only.",
+        "Dialogue Editor exposes validation issues for the selected conversation and navigates to graph/node/link/actor owners.",
+        "UI and no-UI CTest suites pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "high",
+      "notes": "Automated tests cover API/undo and streaming state events. Manual UI smoke validation is still recommended for dropdown ergonomics, validation click behavior, and graph linking mouse feel."
+    },
+    {
+      "id": "T39",
+      "status": "accepted",
+      "owner": "helix",
+      "description": "Review Dialogue System branch consistency and apply narrow correctness fixes.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T38"
+      ],
+      "acceptance": [
+        "Review command/API/UI changes for correctness risks.",
+        "Fix small issues found during review without expanding scope.",
+        "Run focused and full UI/no-UI verification."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "high",
+      "notes": "Fixed effect-set update undo semantics and validation navigator filtering for condition clause/effect issues. Full UI and no-UI test suites pass."
+    },
+    {
+      "id": "T40",
+      "status": "accepted",
+      "owner": "helix",
+      "description": "Improve Dialogue System validation navigation and clean up wall mesh build warnings.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T39"
+      ],
+      "acceptance": [
+        "Dialogue validation issues for condition/effect sets resolve to owning dialogue nodes or links when possible.",
+        "Conversation validation navigator filters unrelated condition/effect issues.",
+        "Wall mesh generation no longer emits possible uninitialized endpoint warnings.",
+        "Core wall mesh regression coverage exists.",
+        "Full UI and no-UI tests pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "medium",
+      "notes": "Automated coverage passes. Manual Dialogue System smoke validation remains the main open visual/editor risk."
+    },
+    {
+      "id": "T41",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Align roadmap/doc-index context and emit streaming state-change events for asset mutations.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T40"
+      ],
+      "acceptance": [
+        "asset.create, asset.update, and asset.delete are classified as streaming mutating commands.",
+        "Editor-api regression coverage proves streamed asset mutation emits session.state_changed.",
+        "docs/roadmap.md reflects accepted wall mesh, asset streaming, and Dialogue System validation-navigation status.",
+        "Doc-index seed records no longer describe stale asset streaming event gaps.",
+        "Doc index rebuild/query succeeds."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "medium",
+      "notes": "Focused editor-api test, doc-index rebuild/query, and full UI/no-UI build and CTest sweeps passed. Manual Dialogue System smoke validation remains open."
+    },
+    {
+      "id": "T42",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Implement Aurora-like module and area authoring core with module documents, multiple areas, transitions, validation, API, streaming events, and a Module Explorer UI.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T41"
+      ],
+      "acceptance": [
+        "ge_module provides ModuleDocument, AreaDocument, AreaTransition, JSON persistence, default bootstrap, lookup helpers, and validation.",
+        "EditorProject and EditorSession own module state persisted at projects/default/module.json.",
+        "EditorApi exposes module load/save/get/update/validate, area create/update/delete/list/select/load/save, and transition create/update/delete.",
+        "Area and transition mutations are undoable and persisted through module commands.",
+        "Successful streamed module/area/transition mutations emit session.state_changed.",
+        "Module Explorer exposes area selection, area properties, start location, transition editing, validation summary, and area load/save actions.",
+        "Architecture, API, streaming, roadmap, and doc-index seed records document the Aurora-like non-NWN-binary-compatibility stance.",
+        "Full UI and no-UI build/CTest sweeps pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "high",
+      "notes": "Full UI/no-UI build and CTest sweeps pass 12/12. Chroma index rebuild/query passed. Manual Module Explorer smoke validation remains open; blueprint palettes/object authoring and NWN resource compatibility are deferred."
+    },
+    {
+      "id": "T43",
+      "status": "accepted_with_notes",
+      "owner": "helix",
+      "description": "Extend the Aurora-inspired module layer with campaign combat authoring primitives for factions, combat-ready blueprints, and placed area object instances.",
+      "branch": "agent/T36-executor-dialogue-system-polish",
+      "dependencies": [
+        "T42"
+      ],
+      "acceptance": [
+        "ModuleDocument persists factions, hostile faction refs, combat profiles, object blueprints, and area object instances.",
+        "Blueprint kinds cover creature, placeable, item, door, trigger, waypoint, encounter, and store categories.",
+        "Module validation covers missing faction/blueprint refs, invalid combat stats, duplicate ids, and out-of-bounds object placement.",
+        "EditorApi exposes module.faction.*, module.blueprint.*, and module.area_object.* create/update/delete commands.",
+        "Successful streamed faction, blueprint, and area-object mutations emit session.state_changed.",
+        "Architecture, API, streaming, roadmap, and doc-index seed records document the new-engine Aurora-inspired campaign/combat stance.",
+        "Full UI and no-UI build/CTest sweeps pass."
+      ],
+      "blocked_by": [],
+      "completed_at": "2026-05-07",
+      "priority": "high",
+      "notes": "Full UI/no-UI build and CTest sweeps pass 12/12. Chroma index rebuild/query passed. Runtime combat evaluator, encounter spawning, creature AI, combat UI, and Blueprint Palette UI remain deferred."
+    },
+    {
+      "id": "T44",
+      "status": "accepted",
+      "owner": "helix",
+      "description": "Integrate enhanced JSON asset system with custom shapes, colors, Asset Editor dialog, and modernized Asset Browser UI",
+      "branch": "agent/T44-executor-asset-json-system",
+      "dependencies": ["T43"],
+      "acceptance_criteria": [
+        "AssetShape with Rectangle/Circle/Polygon/Edge types defined using std::optional members",
+        "AssetColor with ImVec4 base and bool paintable defined",
+        "AssetRecord extended with std::optional<AssetShape> shape and std::optional<AssetColor> color",
+        "PlaceableInstance supports shape_override and color_override",
+        "Asset Editor dialog with ImGui ColorEdit4 visual color picker implemented",
+        "Browse button fixed to use ShellExecuteA to open folder containing current asset file",
+        "+ New Asset\" button opens Asset Editor dialog instead of text editor",
+        "Source switching controls: editable path, Browse, Reload, New File, Reset to Default buttons",
+        "Shape previews (32x32px) and color swatches (16x16px) in Asset Browser table",
+        "Modern, compact Asset Browser layout with toolbar",
+        "Custom asset JSON schema defined and example files created in assets/custom/",
+        "Serialization backward-compatible with v2 registry.json, registry version bumped to 3",
+        "Full UI build passes (ge_editor target succeeds)"
+      ],
+      "priority": "high",
+      "completed_at": "2026-05-08",
+      "notes": "Asset Editor dialog with visual color picker replaces text editor. All compilation errors fixed. Browse button uses ShellExecuteA. Interactive smoke validation of Asset Editor dialog workflow recommended."
+    },
+    {
+      "id": "T45",
+      "status": "completed",
+      "owner": "assets-team",
+      "description": "Complete glTF importer integration with full feature support and CMake integration",
+      "branch": "agent/T45-executor-gltf-integration",
+      "acceptance_criteria": [
+        "GlTFImporter.cpp added to ge_assets CMake target",
+        "Support for normals, UVs, material ID in GlTFVertex",
+        "Fixed base64 decoding for padded data URIs",
+        "Comprehensive tests integrated into CMake (ge_tests_assets target)",
+        "All asset tests pass"
+      ],
+      "priority": "high",
+      "completed_at": "2026-05-08"
+    },
+      {
+        "id": "T46",
+        "status": "completed",
+        "owner": "editor-team",
+        "description": "Implement thumbnail cache system for Asset Browser using stb_image",
+        "branch": "agent/T46-executor-thumbnail-system",
+        "acceptance_criteria": [
+          "ThumbnailCache class created with stb_image integration",
+          "OpenGL texture upload working",
+          "AssetBrowser displays image thumbnails using ImGui::Image()",
+          "Cache invalidation based on file modification time",
+          "Placeholder for missing/invalid preview paths",
+          "All UI tests pass"
+        ],
+        "priority": "high",
+        "completed_at": "2026-05-08"
+      },
+      {
+        "id": "T47",
+        "status": "completed",
+        "owner": "editor-team",
+        "description": "Implement placeable shader override support with UI",
+        "branch": "agent/T47-executor-shader-override",
+        "acceptance_criteria": [
+          "shader_override field added to PlaceableInstance",
+          "get_effective_shader() method added",
+          "Serialization/deserialization updated",
+          "API endpoint placeable.set_shader_override added",
+          "UpdatePlaceableCommand handles shader_override",
+          "Inspector shows shader selection dropdown",
+          "Basic rendering support added",
+          "Tests pass for API endpoint"
+        ],
+        "priority": "high",
+         "completed_at": "2026-05-08"
+       },
+       {
+         "id": "T48",
+         "status": "completed",
+         "owner": "assets-team",
+         "description": "Enhance glTF importer with animations, skins, morph targets, scene hierarchy, and full PBR materials",
+         "branch": "agent/T48-executor-gltf-animations-skins",
+         "acceptance_criteria": [
+           "GlTFVertex extended with joints, weights, tangent, texcoord1 fields",
+           "GlTFImportResult includes materials, nodes, skins, animations vectors",
+           "PBR materials parsed (base color, metallic, roughness, normal, occlusion, emissive)",
+           "Scene nodes parsed with hierarchy and transforms",
+           "Skins parsed (joints, inverse bind matrices)",
+           "Animations parsed (samplers, channels, keyframe data)",
+           "Test files created for animated/skinned models",
+           "Tests pass for new features",
+           "Build succeeds"
+         ],
+         "priority": "high",
+         "completed_at": "2026-05-08"
+        },
+        {
+          "id": "T50",
+          "status": "completed",
+          "owner": "combat-team",
+          "description": "Implement Combat AI with state machine (Idle/Alerted/Combat/Fleeing)",
+          "branch": "agent/T50-executor-combat-ai",
+          "acceptance_criteria": [
+            "CombatAI class with state machine implemented",
+            "Idle/Alerted/Combat/Fleeing states handled",
+            "Basic perception and movement implemented",
+            "CombatEvaluator enhanced with helper methods",
+            "Tests pass for AI functionality",
+            "Build succeeds"
+          ],
+          "priority": "high",
+          "completed_at": "2026-05-08"
+        },
+          {
+            "id": "T51",
+            "status": "completed",
+            "owner": "combat-team",
+            "description": "Implement Encounter Spawner that connects module data to combat systems",
+            "branch": "agent/T51-executor-encounter-spawner",
+            "acceptance_criteria": [
+              "EncounterSpawner class created with header and implementation",
+              "Initializes from ModuleDocument encounter data",
+              "Spawns encounters and registers combatants with CombatAI",
+              "Tests pass for spawner functionality",
+              "Build succeeds"
+            ],
+            "priority": "high",
+            "completed_at": "2026-05-08"
+          },
+          {
+            "id": "T52",
+            "status": "completed",
+            "owner": "combat-team",
+            "description": "Implement Blueprint Palette UI with filter, selection, drag-and-drop support",
+            "branch": "agent/T52-executor-blueprint-palette",
+            "acceptance_criteria": [
+              "BlueprintPalette class created with header and implementation",
+              "Filter functionality for blueprint types implemented",
+              "Selection system for blueprints implemented",
+              "Drag-and-drop support for placing blueprints",
+              "Integrated into EditorUi",
+              "Tests pass for palette functionality",
+              "Build succeeds"
+            ],
+            "priority": "high",
+            "completed_at": "2026-05-08"
+          },
+          {
+            "id": "T53",
+            "status": "completed",
+            "owner": "combat-team",
+            "description": "Implement Combat UI as placeholder shell with toggle button",
+            "branch": "agent/T53-executor-combat-ui",
+            "acceptance_criteria": [
+              "CombatUI class created as placeholder shell",
+              "Toggle button added to EditorUi",
+              "Integrated into EditorUi",
+              "Build succeeds"
+            ],
+            "priority": "high",
+            "completed_at": "2026-05-08"
+          },
+           {
+             "id": "T54",
+             "status": "completed",
+             "owner": "combat-team",
+             "description": "Extend CombatAI with creature-specific states and templates",
+             "branch": "agent/T54-executor-creature-ai",
+             "acceptance_criteria": [
+               "Extended CombatAI with creature-specific states",
+               "Creature AI templates implemented",
+               "Connected to EncounterSpawner",
+               "Tests pass for creature AI functionality",
+               "Build succeeds"
+             ],
+             "priority": "high",
+             "completed_at": "2026-05-08"
+           },
+           {
+             "id": "T55",
+             "status": "completed",
+             "owner": "tests-team",
+             "description": "Add missing test targets for asset shape/color features",
+             "branch": "agent/T55-executor-test-targets",
+             "acceptance_criteria": [
+               "Added asset_shape_color_tests.cpp to ge_tests_assets target",
+               "Added conditional ImGui dependencies for test targets",
+               "All asset tests pass"
+             ],
+             "priority": "high",
+             "completed_at": "2026-05-08"
+           },
+           {
+             "id": "T56",
+             "status": "completed",
+             "owner": "tests-team",
+             "description": "Fix asset_shape_color_tests.cpp compilation errors",
+             "branch": "agent/T56-executor-fix-asset-tests",
+             "acceptance_criteria": [
+               "Aligned test code with current AssetRegistry.hpp struct definitions",
+               "Fixed compilation errors",
+               "All asset tests pass"
+             ],
+             "priority": "high",
+               "completed_at": "2026-05-08"
+             },
+              {
+                "id": "T57",
+                "status": "completed",
+                "owner": "audio-team",
+                "description": "Audio System Foundation",
+                "branch": "agent/T57-executor-audio-system",
+                "acceptance_criteria": [
+                  "AudioSystem class created with placeholder implementation",
+                  "ge_audio library added to CMake",
+                  "ge_tests_audio target added",
+                  "All audio tests pass"
+                ],
+                "priority": "high",
+                "completed_at": "2026-05-08"
+              },
+              {
+                "id": "T58",
+                "status": "completed",
+                "owner": "audio-team",
+                "description": "Audio Library Integration with SDL_mixer",
+                "branch": "agent/T57-executor-audio-system",
+                "acceptance_criteria": [
+                  "SDL_mixer integrated into AudioSystem",
+                  "AudioSystem.cpp uses real SDL_mixer calls",
+                  "Include path fixed (SDL2/SDL_mixer.h -> SDL_mixer.h)",
+                  "All audio tests pass"
+                ],
+                "priority": "high",
+                "completed_at": "2026-05-08",
+                 "notes": "Include path fix needed (SDL2/SDL_mixer.h -> SDL_mixer.h)"
+               },
+               {
+                 "id": "T59",
+                 "status": "completed",
+                 "owner": "scripting-team",
+                 "description": "Scripting System Foundation",
+                 "branch": "agent/T59-executor-scripting-system",
+                 "acceptance_criteria": [
+                   "ScriptingSystem class created with placeholder implementation",
+                   "ge_scripting library added to CMake",
+                   "All scripting tests pass"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-08"
+               },
+               {
+                 "id": "T60",
+                 "status": "completed",
+                 "owner": "scripting-team",
+                 "description": "Lua Scripting Integration",
+                 "branch": "agent/T60-executor-lua-scripting",
+                 "acceptance_criteria": [
+                   "Lua 5.4 integrated into ScriptingSystem",
+                   "Scripts can be loaded and executed",
+                   "ScriptingSystem uses real Lua calls",
+                   "All scripting tests pass"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-08"
+               },
+               {
+                 "id": "T61",
+                 "status": "completed",
+                 "owner": "helix",
+                 "description": "UI Screenshot QA Loop - ScreenshotQA class with framebuffer capture and pixel diff, integrated into EditorUi with QA mode toggle, builds fixed (SDL2_mixer, OpenGL linking, stb_image_write).",
+                 "branch": "agent/T61-executor-screenshot-qa",
+                 "acceptance_criteria": [
+                   "ScreenshotQA class created with framebuffer capture",
+                   "Pixel diff functionality implemented",
+                   "Integrated into EditorUi with QA mode toggle",
+                   "Build fixes: SDL2_mixer, OpenGL linking, stb_image_write",
+                   "Tests pass for screenshot QA functionality"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-08"
+               },
+               {
+                 "id": "T62",
+                 "status": "accepted_with_notes",
+                 "owner": "helix",
+                 "description": "Map generation template and load/save correction: persist generator/template/fractal map state, preserve selected map save path, restore active map state on load, and add grouped JSON template authoring in Map Editor.",
+                 "branch": "branch-city",
+                 "acceptance_criteria": [
+                   "Map documents persist active generator function, selected template id, fractal config, structured options, and tiles",
+                   "Saving without filename override writes the currently selected map rather than forcing working_map.json",
+                   "Loading a map restores generator mode and fractal/template state without crashing on unknown custom preset names",
+                   "Map Editor can save and refresh user-authored grouped generation template JSON files"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-10",
+                 "notes": "Focused build/test verification passed; manual live ImGui smoke validation remains recommended."
+               },
+               {
+                 "id": "T63",
+                 "status": "accepted_with_notes",
+                 "owner": "helix",
+                 "description": "Map Editor template-library and tile-type-library correction: split generation selection into Function, Library, and Template controls; add JSON tileset selection/authoring; make painted tiles apply custom height, wall, collision, and walkability data.",
+                 "branch": "branch-city",
+                 "acceptance_criteria": [
+                   "Fractal noise templates and structured layout templates are separated by active function and grouped library",
+                   "Map Editor exposes selectable JSON tile type libraries",
+                   "Tile type libraries can be created, edited, saved, and reloaded from the editor UI",
+                   "Painted tiles apply selected tile type height, wall mask, collision mask, and walkability",
+                   "Example custom tilesets exist for outdoor and dungeon/wall-heavy workflows"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-10",
+                 "notes": "Build and focused tests passed; manual live UI smoke validation remains recommended."
+               },
+               {
+                 "id": "T64",
+                 "status": "accepted_with_notes",
+                 "owner": "helix",
+                 "description": "Map Editor edge wall painting and tile script metadata: add Paint/Erase Walls edge tools, persist manual wall segments in map JSON, replace tile ID steppers with remove/add modal flow, and round-trip tile script metadata.",
+                 "branch": "branch-city",
+                 "acceptance_criteria": [
+                   "Walls can be painted and erased along tile edges",
+                   "Manual edge walls persist in saved map documents and reload into the editor",
+                   "Tile type rows have an explicit remove control instead of inert ID +/- editing",
+                   "Adding a tile opens a modal for ID, name, script ID, and script path",
+                   "Tile type JSON round-trips script metadata"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-10",
+                 "notes": "Build and focused tests passed; manual live UI smoke validation remains recommended."
+               },
+               {
+                 "id": "T65",
+                 "status": "accepted_with_notes",
+                 "owner": "helix",
+                 "description": "Map Editor wall generation control and tileset-driven generation: use line previews for edge painting, replace implicit header boundary walls with explicit selected-region auto-population, stabilize blank/empty tile libraries, make IDs editable, and remap generated terrain through the active tileset.",
+                 "branch": "branch-city",
+                 "acceptance_criteria": [
+                   "Edge wall paint/erase tools show a line preview rather than a square brush overlay",
+                   "The header wall checkbox no longer auto-populates map boundaries",
+                   "Wall generation is explicit through selected-region auto-population in Wall Settings",
+                   "Painted and auto-populated walls use the active tile type material, masks, height, and thickness",
+                   "New tile type library files start blank and empty libraries do not crash selection or table rendering",
+                   "Tile type IDs are editable fields and deleting the final tile is safe",
+                   "Procedural generation maps output through the active tileset palette instead of fixed terrain IDs"
+                 ],
+                 "priority": "high",
+                 "completed_at": "2026-05-10",
+                 "notes": "Build and focused tests passed; manual live UI smoke validation remains recommended for drag-region wall generation and scene color matching."
+               }
+             ],
+  "deferred": [],
+  "known_risks": [
+    "build_no_ui is a local build tree, not a source-defined target.",
+    "CI scripts that still filter on the old ge_tests name must be updated.",
+    "The first network streaming implementation exists; authentication, TLS, remote binding, and multi-user sandboxing remain explicitly deferred.",
+    "Unrelated .codex/orchestrator worktree changes are present and should not be folded into feature work accidentally.",
+    "WebSocket test timing issue: test_event_loop_termination needs debugging.",
+    "Narrative graph UI still needs interactive smoke validation before first visual milestone closure.",
+    "Narrative graph connector and in-node journal dropdown interactions are build-tested, but exact mouse feel still needs manual smoke validation.",
+    "Dialogue Editor actor/template/inspector/structured-rule workflow is build-tested, but interactive authoring preview still needs manual smoke validation.",
+    "Closing build/Debug/ge_editor.exe is required before relinking the editor executable on Windows.",
+    "Module Explorer area/transition workflow is build/API-tested, but manual interactive smoke validation remains open.",
+    "Aurora-like Module/Area core exists; blueprint palettes, creatures, doors, stores, encounters, waypoints, factions, and NWN resource import/export remain deferred.",
+    "Combat authoring data is persistent and API-tested, but runtime combat evaluator, encounter spawner, creature AI, and combat UI remain deferred."
+    ,"Map Editor generation template workflow is build/headless-tested, but live ImGui smoke validation remains open for Load, Save Current, Save Template, Refresh Templates, and regenerate-from-custom-template interactions.",
+    "Map Editor tile type library workflow is build-tested, but live ImGui smoke validation remains open for New File, Save, Reload, table editing, and wall-style painting."
+    ,"Map Editor manual edge wall workflow is build/persistence-tested, but live ImGui smoke validation remains open for edge hit testing, preview clarity, Save Current, and Load.",
+    "Map Editor explicit region wall generation and tileset-driven procedural generation are build/focused-tested, but live ImGui smoke validation remains open for drag-region behavior, blank tileset workflows, final-tile deletion, and scene color matching."
+  ],
+  "decisions_pending_advisor": [
+    "Confirm interactive smoke validation results for Asset Editor dialog and modernized Asset Browser UI",
+    "Confirm interactive smoke validation results for Map Editor load/save/template generation workflow",
+    "Confirm interactive smoke validation results for Map Editor tile type library and wall painting workflow",
+    "Confirm interactive smoke validation results for Map Editor manual edge wall painting and tile script metadata workflow",
+    "Confirm interactive smoke validation results for Map Editor selected-region wall generation and tileset-driven procedural generation workflow"
+  ],
+  "last_updated": "2026-05-10T02:20:00Z"
+}
