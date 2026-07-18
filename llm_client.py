@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -75,6 +76,7 @@ def make_config(provider: str = "auto", model: str = "", temperature: float = 0.
         model=selected_model,
         temperature=temperature,
         base_url=base_url.rstrip("/"),
+        timeout_seconds=int(os.getenv("ORCHESTRATOR_TIMEOUT_SECONDS", "240")),
     )
 
 
@@ -88,6 +90,8 @@ def post_json(url: str, headers: dict[str, str], payload: dict[str, Any], timeou
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
         raise LLMError(f"HTTP {error.code} from model provider: {detail}") from error
+    except (TimeoutError, socket.timeout) as error:
+        raise LLMError(f"Timed out waiting for model provider after {timeout} seconds.") from error
     except urllib.error.URLError as error:
         raise LLMError(f"Could not reach model provider: {error}") from error
     except json.JSONDecodeError as error:
@@ -155,7 +159,10 @@ class LLMClient:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "options": {"temperature": self.config.temperature},
+            "options": {
+                "temperature": self.config.temperature,
+                "num_predict": int(os.getenv("OLLAMA_NUM_PREDICT", "550")),
+            },
         }
         data = post_json(url, headers={"Content-Type": "application/json"}, payload=payload, timeout=self.config.timeout_seconds)
         try:
