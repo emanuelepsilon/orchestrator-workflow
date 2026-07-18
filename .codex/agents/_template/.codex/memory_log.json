@@ -1,18 +1,7 @@
 {
   "agent": "<role-name>",
   "status": "idle",
-  "last_updated": "YYYY-MM-DD",
-  "durable_facts": [],
-  "owned_paths": [],
-  "recently_touched_paths": [],
+  "facts": [],
   "open_questions": [],
-  "blocked_by": [],
-  "cost_budget": {
-    "token_budget": null,
-    "notes": ""
-  },
-  "verification": {
-    "commands_run": [],
-    "tests_run": []
-  }
+  "checks": []
 }

@@ -1,14 +1,7 @@
-# Latest Report: <role-name>
+# Report
 
-## Summary
+## Result
 
-## Files Changed
+## Dependencies
 
-## Commands Run
-
-## Tests
-
-## Risks
-
-## Open Questions
-
+## Checks

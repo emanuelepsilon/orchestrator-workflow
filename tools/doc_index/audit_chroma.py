@@ -14,7 +14,6 @@ COLLECTION_NAME = "ai_docs"
 def main():
     client = chromadb.PersistentClient(path=PERSIST_DIR)
 
-    # 1. Collection existence
     try:
         coll = client.get_collection(name=COLLECTION_NAME)
     except Exception as e:
@@ -30,12 +29,10 @@ def main():
     print(f"Collection metadata: {json.dumps(coll.metadata, indent=2) if coll.metadata else 'None'}")
     print()
 
-    # 2. Count
     count = coll.count()
     print(f"Total documents/chunks: {count}")
     print()
 
-    # 3. Sample IDs, metadata, module breakdown
     BATCH = 5000
     all_ids = []
     all_metas = []
@@ -51,19 +48,16 @@ def main():
     print(f"Retrieved metadata for {len(all_ids)} items.")
     print()
 
-    # Sample IDs (first 20)
     print("Sample document IDs (first 20):")
     for i, doc_id in enumerate(all_ids[:20], 1):
         print(f"  {i:2}. {doc_id}")
     print()
 
-    # Metadata fields sample
     print("Sample metadata fields (first 5 records):")
     for i, meta in enumerate(all_metas[:5], 1):
         print(f"  {i}. {json.dumps(meta, indent=4)}")
     print()
 
-    # Unique metadata keys
     all_keys = set()
     for meta in all_metas:
         if meta:
@@ -71,7 +65,6 @@ def main():
     print(f"All metadata keys found ({len(all_keys)}): {sorted(all_keys)}")
     print()
 
-    # Modules represented
     module_counter = Counter()
     for meta in all_metas:
         if meta and "module" in meta:
@@ -81,7 +74,6 @@ def main():
         print(f"  {mod}: {cnt}")
     print()
 
-    # Latest last_indexed timestamp
     last_indexed_vals = []
     for meta in all_metas:
         if meta and "last_indexed" in meta:
@@ -96,7 +88,6 @@ def main():
         print("No last_indexed timestamps found.")
     print()
 
-    # 4. Representative queries
     queries = [
         "How does EditorApi dispatch JSON commands?",
         "What is the streaming transport contract?",
@@ -123,18 +114,15 @@ def main():
             print(f"  ERROR during query: {e}")
     print()
 
-    # 5. Gap analysis: compare against config include patterns
     print("GAP ANALYSIS")
     print("-" * 60)
 
-    # Check for obvious source_path coverage
     source_counter = Counter()
     for meta in all_metas:
         if meta:
             sp = meta.get("source_path", meta.get("source", "UNKNOWN"))
             source_counter[sp] += 1
 
-    # Heuristic: see if any expected high-level dirs are missing from source paths (Example)
     expected_roots = [
         "README.md",
         "docs",
@@ -162,13 +150,11 @@ def main():
         print("All expected root paths are represented.")
     print()
 
-    # List top sources by chunk count
     print("Top 15 sources by chunk count:")
     for sp, cnt in source_counter.most_common(15):
         print(f"  {cnt:4} | {sp}")
     print()
 
-    # Check for source_kind distribution
     kind_counter = Counter()
     for meta in all_metas:
         if meta and "source_kind" in meta:

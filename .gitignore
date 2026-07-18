@@ -16,5 +16,8 @@ chroma/
 *.sqlite3
 .codex/runs/
 .codex/agents/[0-9]*/
+.codex/orchestrator/agent_registry.json
+.codex/orchestrator/dispatch_queue.json
+.codex/orchestrator/state.md
 .DS_Store
 Thumbs.db
