@@ -12,5 +12,7 @@ chroma/
 *.db
 *.sqlite
 *.sqlite3
+.codex/runs/
+.codex/agents/[0-9]*/
 .DS_Store
 Thumbs.db
