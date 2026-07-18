@@ -5,6 +5,8 @@
 *.pem
 __pycache__/
 *.pyc
+.test_tmp/
+test_scratch/
 .venv/
 venv/
 .chroma/

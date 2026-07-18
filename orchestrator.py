@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from textwrap import dedent
 
+from llm_client import LLMClient, LLMError, load_dotenv, make_config
+
 
 REPO_ROOT = Path(__file__).resolve().parent
 CODEX_DIR = REPO_ROOT / ".codex"
@@ -16,6 +18,7 @@ ORCHESTRATOR_DIR = CODEX_DIR / "orchestrator"
 AGENTS_DIR = CODEX_DIR / "agents"
 RUNS_DIR = CODEX_DIR / "runs"
 AGENT_TEMPLATE = AGENTS_DIR / "_template" / ".codex"
+EVENT_LOG_PATH: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -153,6 +156,15 @@ def slugify(value: str) -> str:
 def print_event(actor: str, message: str) -> None:
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"[{stamp}] {actor:<10} {message}")
+    if EVENT_LOG_PATH is not None:
+        EVENT_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        event = {
+            "time": now_iso(),
+            "actor": actor,
+            "message": message,
+        }
+        with EVENT_LOG_PATH.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(event) + "\n")
 
 
 def score_domain(goal: str, domain: Domain) -> int:
@@ -277,7 +289,115 @@ def create_worker_files(run_id: str, domain: Domain, goal: str, index: int) -> d
     }
 
 
-def build_integration_plan(goal: str, workers: list[dict[str, str]]) -> str:
+def build_worker_system_prompt(domain: Domain) -> str:
+    return dedent(
+        f"""
+        You are the {domain.title} worker in a manager-worker AI project orchestration system.
+
+        Your mission:
+        {domain.mission}
+
+        Rules:
+        - Stay inside your domain.
+        - Do not pretend to edit files or run commands.
+        - Produce practical implementation guidance for a real project.
+        - Include risks, dependencies, deliverables, and acceptance checks.
+        - Be specific enough that a manager can assign implementation work.
+        - If a requirement is ambiguous, state the assumption and continue.
+        """
+    ).strip()
+
+
+def build_worker_user_prompt(goal: str, domain: Domain, max_workers: int) -> str:
+    return dedent(
+        f"""
+        Project goal:
+        {goal}
+
+        Active worker limit:
+        {max_workers}
+
+        Your domain:
+        {domain.title}
+
+        Produce a worker report using this structure:
+
+        # {domain.title} Worker Report
+
+        ## Domain Interpretation
+        Explain what this project needs from your domain.
+
+        ## Proposed Work
+        List concrete tasks.
+
+        ## Interfaces And Dependencies
+        Explain what your domain needs from other workers.
+
+        ## Risks
+        List practical risks or failure modes.
+
+        ## Acceptance Checks
+        List checks that prove this domain's work is done.
+
+        ## Manager Handoff
+        Give the manager the next best implementation tasks.
+        """
+    ).strip()
+
+
+def build_manager_system_prompt() -> str:
+    return dedent(
+        """
+        You are the manager/orchestrator in a multi-agent AI project system.
+
+        Your job is to merge worker reports into a coherent build plan.
+        You do not write hype. You produce concrete project-management output:
+        milestones, task order, dependencies, risks, and verification gates.
+        Keep scope realistic and make cross-domain conflicts explicit.
+        """
+    ).strip()
+
+
+def build_manager_user_prompt(goal: str, workers: list[dict[str, str]], reports: list[str]) -> str:
+    report_block = "\n\n---\n\n".join(reports)
+    worker_names = ", ".join(worker["title"] for worker in workers)
+    return dedent(
+        f"""
+        Project goal:
+        {goal}
+
+        Workers involved:
+        {worker_names}
+
+        Worker reports:
+        {report_block}
+
+        Create the final manager integration plan with:
+
+        # Manager Integration Plan
+
+        ## Executive Direction
+        Briefly explain what should be built.
+
+        ## Milestones
+        Give ordered milestones.
+
+        ## Cross-Domain Dependencies
+        Explain how worker domains depend on each other.
+
+        ## Implementation Queue
+        Create concrete tasks with owners.
+
+        ## Verification Gate
+        Define tests, reviews, demos, and acceptance checks.
+
+        ## Open Questions
+        List only questions that truly block implementation.
+        """
+    ).strip()
+
+
+def build_template_integration_plan(goal: str, workers: list[dict[str, str]]) -> str:
     lines = [
         "# Manager Integration Plan",
         "",
@@ -305,25 +425,69 @@ def build_integration_plan(goal: str, workers: list[dict[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run(goal: str, max_workers: int, requested_domains: list[str]) -> Path:
+def read_report(worker: dict[str, str]) -> str:
+    report_path = REPO_ROOT / worker["report"]
+    return report_path.read_text(encoding="utf-8")
+
+
+def run(
+    goal: str,
+    max_workers: int,
+    requested_domains: list[str],
+    provider: str,
+    model: str,
+    temperature: float,
+    continue_on_error: bool,
+) -> Path:
     if max_workers < 1:
         raise ValueError("--max-workers must be at least 1")
+
+    load_dotenv(REPO_ROOT / ".env")
+    llm_config = make_config(provider=provider, model=model, temperature=temperature)
+    llm_client = LLMClient(llm_config)
 
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + slugify(goal)
     run_dir = RUNS_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    global EVENT_LOG_PATH
+    EVENT_LOG_PATH = run_dir / "events.jsonl"
 
     print_event("MANAGER", f"received goal: {goal}")
     print_event("MANAGER", f"active worker limit: {max_workers}")
+    print_event("MANAGER", f"model provider: {llm_config.provider} / {llm_config.model}")
 
     domains = select_domains(goal, requested_domains, max_workers)
     print_event("MANAGER", f"selected {len(domains)} worker domains")
 
     workers: list[dict[str, str]] = []
+    reports: list[str] = []
     for index, domain in enumerate(domains, start=1):
         print_event("MANAGER", f"spawning worker {index}/{len(domains)}: {domain.title}")
         worker = create_worker_files(run_id, domain, goal, index)
+        report_path = REPO_ROOT / worker["report"]
+        try:
+            print_event("WORKER", f"{worker['agent_id']} calling model")
+            report = llm_client.generate(
+                system_prompt=build_worker_system_prompt(domain),
+                user_prompt=build_worker_user_prompt(goal, domain, max_workers),
+            )
+            write_text(report_path, report.strip() + "\n")
+            worker["status"] = "reported"
+            print_event("WORKER", f"{worker['agent_id']} completed model report")
+        except LLMError as error:
+            if not continue_on_error:
+                raise
+            fallback = read_report(worker)
+            error_report = (
+                fallback
+                + "\n## Model Error\n"
+                + f"The worker fell back to template mode because the model call failed: {error}\n"
+            )
+            write_text(report_path, error_report)
+            worker["status"] = "reported_with_model_error"
+            print_event("WORKER", f"{worker['agent_id']} model failed; wrote fallback report")
         workers.append(worker)
+        reports.append(read_report(worker))
         print_event("WORKER", f"{worker['agent_id']} wrote {worker['report']}")
 
     queue = {
@@ -339,7 +503,7 @@ def run(goal: str, max_workers: int, requested_domains: list[str]) -> Path:
                 "priority": "normal",
                 "assigned_at": now_iso(),
                 "completed_at": "",
-                "description": f"{worker['title']} planning for: {goal}",
+                "description": f"{worker['title']} work for: {goal}",
                 "acceptance_criteria": [
                     "Report includes domain-specific tasks.",
                     "Report identifies risks or dependencies.",
@@ -361,18 +525,43 @@ def run(goal: str, max_workers: int, requested_domains: list[str]) -> Path:
                 "status": worker["status"],
                 "spawned_at": now_iso(),
                 "destroyed_at": "",
-                "result": "planned",
+                "result": worker["status"],
                 "report": worker["report"],
             }
             for worker in workers
         ],
     }
 
-    integration_plan = build_integration_plan(goal, workers)
+    try:
+        print_event("MANAGER", "synthesizing worker reports")
+        integration_plan = llm_client.generate(
+            system_prompt=build_manager_system_prompt(),
+            user_prompt=build_manager_user_prompt(goal, workers, reports),
+        ).strip() + "\n"
+        manager_status = "synthesized"
+    except LLMError as error:
+        if not continue_on_error:
+            raise
+        integration_plan = (
+            build_template_integration_plan(goal, workers)
+            + "\n## Model Error\n"
+            + f"Manager synthesis fell back to template mode because the model call failed: {error}\n"
+        )
+        manager_status = "synthesized_with_model_error"
+        print_event("MANAGER", "model synthesis failed; wrote fallback integration plan")
 
     write_text(run_dir / "goal.md", f"# Goal\n\n{goal}\n")
     write_text(run_dir / "integration_plan.md", integration_plan)
-    write_json(run_dir / "worker_manifest.json", {"run_id": run_id, "workers": workers})
+    write_json(
+        run_dir / "worker_manifest.json",
+        {
+            "run_id": run_id,
+            "provider": llm_config.provider,
+            "model": llm_config.model,
+            "manager_status": manager_status,
+            "workers": workers,
+        },
+    )
     write_json(ORCHESTRATOR_DIR / "dispatch_queue.json", queue)
     write_json(ORCHESTRATOR_DIR / "agent_registry.json", registry)
     write_text(ORCHESTRATOR_DIR / "state.md", integration_plan)
@@ -380,14 +569,29 @@ def run(goal: str, max_workers: int, requested_domains: list[str]) -> Path:
     print_event("MANAGER", f"wrote run folder: {run_dir}")
     print_event("MANAGER", "updated dispatch queue, agent registry, and state")
     print_event("MANAGER", "ready for review/integration")
+    EVENT_LOG_PATH = None
 
     return run_dir
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Spawn a bounded visible manager/worker planning run.")
+    parser = argparse.ArgumentParser(description="Run a bounded visible manager/worker LLM orchestration pass.")
     parser.add_argument("--goal", help="Project goal to plan. If omitted, you will be prompted.")
+    parser.add_argument("--list-domains", action="store_true", help="List available worker domains and exit.")
     parser.add_argument("--max-workers", type=int, default=6, help="Upper limit for spawned workers.")
+    parser.add_argument(
+        "--provider",
+        default="auto",
+        choices=("auto", "template", "gemini", "ollama", "openai"),
+        help="Model provider. auto uses env vars; template is a no-network dry run.",
+    )
+    parser.add_argument("--model", default="", help="Model name. Defaults depend on provider.")
+    parser.add_argument("--temperature", type=float, default=0.2, help="Model temperature.")
+    parser.add_argument(
+        "--fail-fast",
+        action="store_true",
+        help="Stop immediately if a model call fails. By default the run writes fallback reports.",
+    )
     parser.add_argument(
         "--domains",
         default="",
@@ -398,12 +602,25 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.list_domains:
+        for domain in DOMAIN_CATALOG:
+            print(f"{domain.key:<15} {domain.title} - {domain.mission}")
+        return
+
     goal = args.goal or input("Project goal: ").strip()
     if not goal:
         raise SystemExit("No goal provided.")
 
     requested_domains = [item.strip() for item in args.domains.split(",") if item.strip()]
-    run_dir = run(goal=goal, max_workers=args.max_workers, requested_domains=requested_domains)
+    run_dir = run(
+        goal=goal,
+        max_workers=args.max_workers,
+        requested_domains=requested_domains,
+        provider=args.provider,
+        model=args.model,
+        temperature=args.temperature,
+        continue_on_error=not args.fail_fast,
+    )
     print(f"\nRun files: {run_dir}")
 
 

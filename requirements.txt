@@ -1,0 +1,2 @@
+# The core orchestrator has no required third-party package dependencies.
+# Optional local document search dependencies live in tools/doc_index/requirements.txt.
