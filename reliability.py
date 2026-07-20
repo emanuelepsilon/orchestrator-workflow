@@ -150,7 +150,7 @@ def score_run(run_dir: Path, scenario: dict[str, Any], elapsed_ms: float) -> dic
         "worker_fallbacks": sum("error" in status for status in statuses),
         "wall_latency_ms": round(elapsed_ms, 3),
         **trace,
-        "run_dir": str(run_dir),
+        "run_dir": run_dir.relative_to(ROOT).as_posix(),
     }
 
 

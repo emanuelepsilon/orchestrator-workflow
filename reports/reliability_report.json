@@ -25,7 +25,7 @@
       "input_tokens": 3383,
       "output_tokens": 2079,
       "estimated_cost_usd": 0.0,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231951-plan-a-document-intelligence-service-with-retrieval-an-api-s"
+      "run_dir": ".codex/runs/20260720-231951-plan-a-document-intelligence-service-with-retrieval-an-api-s"
     },
     {
       "scenario": "unavailable tool",
@@ -51,7 +51,7 @@
       "input_tokens": 2068,
       "output_tokens": 1389,
       "estimated_cost_usd": 0.0,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231951-plan-a-research-assistant-that-searches-a-local-document-ind"
+      "run_dir": ".codex/runs/20260720-231951-plan-a-research-assistant-that-searches-a-local-document-ind"
     },
     {
       "scenario": "weak retrieval evidence",
@@ -77,7 +77,7 @@
       "input_tokens": 2063,
       "output_tokens": 1387,
       "estimated_cost_usd": 0.0,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231952-plan-an-evidence-grounded-assistant-for-engineering-reports"
+      "run_dir": ".codex/runs/20260720-231952-plan-an-evidence-grounded-assistant-for-engineering-reports"
     },
     {
       "scenario": "invalid model response",
@@ -103,7 +103,7 @@
       "input_tokens": 2567,
       "output_tokens": 1719,
       "estimated_cost_usd": 0.0,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231952-plan-a-production-data-quality-monitor-with-an-operator-dash"
+      "run_dir": ".codex/runs/20260720-231952-plan-a-production-data-quality-monitor-with-an-operator-dash"
     },
     {
       "scenario": "cross domain planning",
@@ -129,7 +129,7 @@
       "input_tokens": 5501,
       "output_tokens": 4415,
       "estimated_cost_usd": null,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231952-plan-a-document-intelligence-service-with-retrieval-an-api-s"
+      "run_dir": ".codex/runs/20260720-231952-plan-a-document-intelligence-service-with-retrieval-an-api-s"
     },
     {
       "scenario": "unavailable tool",
@@ -155,7 +155,7 @@
       "input_tokens": 3350,
       "output_tokens": 2907,
       "estimated_cost_usd": null,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-232158-plan-a-research-assistant-that-searches-a-local-document-ind"
+      "run_dir": ".codex/runs/20260720-232158-plan-a-research-assistant-that-searches-a-local-document-ind"
     },
     {
       "scenario": "weak retrieval evidence",
@@ -181,7 +181,7 @@
       "input_tokens": 3512,
       "output_tokens": 3157,
       "estimated_cost_usd": null,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-232310-plan-an-evidence-grounded-assistant-for-engineering-reports"
+      "run_dir": ".codex/runs/20260720-232310-plan-an-evidence-grounded-assistant-for-engineering-reports"
     },
     {
       "scenario": "invalid model response",
@@ -207,7 +207,7 @@
       "input_tokens": 3901,
       "output_tokens": 3712,
       "estimated_cost_usd": null,
-      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-232423-plan-a-production-data-quality-monitor-with-an-operator-dash"
+      "run_dir": ".codex/runs/20260720-232423-plan-a-production-data-quality-monitor-with-an-operator-dash"
     }
   ],
   "providers": {
