@@ -1,0 +1,120 @@
+{
+  "created_at": "2026-07-20T21:18:14.299568+00:00",
+  "runs": [
+    {
+      "scenario": "cross domain planning",
+      "provider": "template",
+      "model": "template",
+      "fault": "none",
+      "success": true,
+      "checks": {
+        "worker_limit_respected": true,
+        "integration_plan_written": true,
+        "trace_written": true,
+        "expected_domains_selected": true,
+        "controlled_fault_handled": true
+      },
+      "domain_recall": 1.0,
+      "workers": 5,
+      "worker_fallbacks": 0,
+      "wall_latency_ms": 157.644,
+      "events": 19,
+      "model_calls": 6,
+      "failed_or_fallback_events": 0,
+      "model_latency_ms": 0.03,
+      "input_tokens": 3383,
+      "output_tokens": 2079,
+      "estimated_cost_usd": 0.0,
+      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231813-plan-a-document-intelligence-service-with-retrieval-an-api-s"
+    },
+    {
+      "scenario": "unavailable tool",
+      "provider": "template",
+      "model": "template",
+      "fault": "unavailable_tool",
+      "success": true,
+      "checks": {
+        "worker_limit_respected": true,
+        "integration_plan_written": true,
+        "trace_written": true,
+        "expected_domains_selected": true,
+        "controlled_fault_handled": true
+      },
+      "domain_recall": 1.0,
+      "workers": 3,
+      "worker_fallbacks": 0,
+      "wall_latency_ms": 102.451,
+      "events": 14,
+      "model_calls": 4,
+      "failed_or_fallback_events": 1,
+      "model_latency_ms": 0.018,
+      "input_tokens": 2068,
+      "output_tokens": 1389,
+      "estimated_cost_usd": 0.0,
+      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231813-plan-a-research-assistant-that-searches-a-local-document-ind"
+    },
+    {
+      "scenario": "weak retrieval evidence",
+      "provider": "template",
+      "model": "template",
+      "fault": "weak_retrieval",
+      "success": true,
+      "checks": {
+        "worker_limit_respected": true,
+        "integration_plan_written": true,
+        "trace_written": true,
+        "expected_domains_selected": true,
+        "controlled_fault_handled": true
+      },
+      "domain_recall": 1.0,
+      "workers": 3,
+      "worker_fallbacks": 0,
+      "wall_latency_ms": 119.937,
+      "events": 14,
+      "model_calls": 4,
+      "failed_or_fallback_events": 1,
+      "model_latency_ms": 0.023,
+      "input_tokens": 2063,
+      "output_tokens": 1387,
+      "estimated_cost_usd": 0.0,
+      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231813-plan-an-evidence-grounded-assistant-for-engineering-reports"
+    },
+    {
+      "scenario": "invalid model response",
+      "provider": "template",
+      "model": "template",
+      "fault": "invalid_model_response",
+      "success": true,
+      "checks": {
+        "worker_limit_respected": true,
+        "integration_plan_written": true,
+        "trace_written": true,
+        "expected_domains_selected": true,
+        "controlled_fault_handled": true
+      },
+      "domain_recall": 1.0,
+      "workers": 4,
+      "worker_fallbacks": 1,
+      "wall_latency_ms": 169.301,
+      "events": 17,
+      "model_calls": 5,
+      "failed_or_fallback_events": 2,
+      "model_latency_ms": 0.03,
+      "input_tokens": 2567,
+      "output_tokens": 1719,
+      "estimated_cost_usd": 0.0,
+      "run_dir": "C:\\Users\\emanu\\Desktop\\HuggingFace\\github_repos\\_goal-worktrees\\ORCHESTRATOR-WORKFLOW\\.codex\\runs\\20260720-231814-plan-a-production-data-quality-monitor-with-an-operator-dash"
+    }
+  ],
+  "providers": {
+    "template": {
+      "runs": 4,
+      "success_rate": 1.0,
+      "mean_domain_recall": 1.0,
+      "mean_wall_latency_ms": 137.33325,
+      "model_calls": 19,
+      "fallbacks": 1,
+      "estimated_cost_usd": 0.0
+    }
+  }
+}

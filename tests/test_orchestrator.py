@@ -48,6 +48,8 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(len(registry["agents"]), 3)
             self.assertEqual(manifest["provider"], "template")
             self.assertTrue((run_dir / "integration_plan.md").exists())
+            self.assertTrue((run_dir / "trace.jsonl").exists())
+            self.assertTrue((run_dir / "run_summary.json").exists())
             self.assertTrue(all(worker["status"] == "reported" for worker in manifest["workers"]))
         finally:
             (

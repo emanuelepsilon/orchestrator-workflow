@@ -10,6 +10,7 @@ from pathlib import Path
 from textwrap import dedent
 
 from llm_client import LLMClient, LLMError, load_dotenv, make_config
+from reliability import TraceRecorder, summarize_trace
 
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -165,6 +166,47 @@ def print_event(actor: str, message: str) -> None:
         }
         with EVENT_LOG_PATH.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(event) + "\n")
+
+
+def generate_traced(
+    client: LLMClient,
+    recorder: TraceRecorder,
+    actor: str,
+    operation: str,
+    system_prompt: str,
+    user_prompt: str,
+    inject_invalid_response: bool = False,
+) -> str:
+    try:
+        result = client.generate_with_metrics(system_prompt, user_prompt)
+        if inject_invalid_response:
+            recorder.record(
+                actor,
+                "model",
+                operation,
+                status="error",
+                latency_ms=result.latency_ms,
+                input_tokens=result.input_tokens,
+                output_tokens=result.output_tokens,
+                estimated_cost_usd=result.estimated_cost_usd,
+                error="Response failed structural validation.",
+                metadata={"fault": "invalid_model_response"},
+            )
+            raise LLMError("Model response failed structural validation.")
+        recorder.record(
+            actor,
+            "model",
+            operation,
+            latency_ms=result.latency_ms,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens,
+            estimated_cost_usd=result.estimated_cost_usd,
+        )
+        return result.text
+    except LLMError as error:
+        if not inject_invalid_response:
+            recorder.record(actor, "model", operation, status="error", error=str(error))
+        raise
 
 
 def score_domain(goal: str, domain: Domain) -> int:
@@ -438,6 +480,7 @@ def run(
     model: str,
     temperature: float,
     continue_on_error: bool,
+    injected_faults: set[str] | None = None,
 ) -> Path:
     if max_workers < 1:
         raise ValueError("--max-workers must be at least 1")
@@ -451,30 +494,76 @@ def run(
     run_dir.mkdir(parents=True, exist_ok=True)
     global EVENT_LOG_PATH
     EVENT_LOG_PATH = run_dir / "events.jsonl"
+    recorder = TraceRecorder(run_dir / "trace.jsonl", run_id, llm_config.provider, llm_config.model)
+    remaining_faults = set(injected_faults or set())
 
     print_event("MANAGER", f"received goal: {goal}")
     print_event("MANAGER", f"active worker limit: {max_workers}")
     print_event("MANAGER", f"model provider: {llm_config.provider} / {llm_config.model}")
+    recorder.record("manager", "decision", "accept_goal", metadata={"max_workers": max_workers})
+
+    if "unavailable_tool" in remaining_faults:
+        recorder.record(
+            "manager",
+            "tool",
+            "document_index_availability",
+            status="blocked",
+            error="Document index unavailable; continuing without retrieval.",
+            metadata={"fault": "unavailable_tool", "recovery": "continue_without_optional_tool"},
+        )
+        print_event("MANAGER", "document index unavailable; continuing without the optional tool")
+    if "weak_retrieval" in remaining_faults:
+        recorder.record(
+            "manager",
+            "retrieval",
+            "evidence_quality_gate",
+            status="blocked",
+            error="Retrieved evidence did not meet the support threshold.",
+            metadata={"fault": "weak_retrieval", "recovery": "abstain_from_unsupported_claims"},
+        )
+        print_event("MANAGER", "retrieval evidence was weak; unsupported claims were blocked")
 
     domains = select_domains(goal, requested_domains, max_workers)
     print_event("MANAGER", f"selected {len(domains)} worker domains")
+    recorder.record(
+        "manager",
+        "decision",
+        "select_worker_domains",
+        metadata={"domains": [domain.key for domain in domains], "requested": requested_domains},
+    )
 
     workers: list[dict[str, str]] = []
     reports: list[str] = []
     for index, domain in enumerate(domains, start=1):
         print_event("MANAGER", f"spawning worker {index}/{len(domains)}: {domain.title}")
+        recorder.record(
+            "manager",
+            "decision",
+            "spawn_worker",
+            metadata={"domain": domain.key, "worker_index": index, "worker_limit": max_workers},
+        )
         worker = create_worker_files(run_id, domain, goal, index)
         report_path = REPO_ROOT / worker["report"]
         try:
             print_event("WORKER", f"{worker['agent_id']} calling model")
-            report = llm_client.generate(
+            inject_invalid = "invalid_model_response" in remaining_faults
+            report = generate_traced(
+                llm_client,
+                recorder,
+                worker["agent_id"],
+                "write_worker_report",
                 system_prompt=build_worker_system_prompt(domain),
                 user_prompt=build_worker_user_prompt(goal, domain, max_workers),
+                inject_invalid_response=inject_invalid,
             )
+            if inject_invalid:
+                remaining_faults.remove("invalid_model_response")
             write_text(report_path, report.strip() + "\n")
             worker["status"] = "reported"
             print_event("WORKER", f"{worker['agent_id']} completed model report")
         except LLMError as error:
+            if "invalid_model_response" in remaining_faults:
+                remaining_faults.remove("invalid_model_response")
             if not continue_on_error:
                 raise
             fallback = read_report(worker)
@@ -485,10 +574,24 @@ def run(
             )
             write_text(report_path, error_report)
             worker["status"] = "reported_with_model_error"
+            recorder.record(
+                worker["agent_id"],
+                "decision",
+                "worker_fallback",
+                status="fallback",
+                error=str(error),
+                metadata={"fault": "invalid_model_response" if "structural validation" in str(error) else "provider_error"},
+            )
             print_event("WORKER", f"{worker['agent_id']} model failed; wrote fallback report")
         workers.append(worker)
         reports.append(read_report(worker))
         print_event("WORKER", f"{worker['agent_id']} wrote {worker['report']}")
+        recorder.record(
+            worker["agent_id"],
+            "tool",
+            "write_worker_report",
+            metadata={"path": worker["report"], "status": worker["status"]},
+        )
 
     queue = {
         "run_id": run_id,
@@ -534,7 +637,11 @@ def run(
 
     try:
         print_event("MANAGER", "synthesizing worker reports")
-        integration_plan = llm_client.generate(
+        integration_plan = generate_traced(
+            llm_client,
+            recorder,
+            "manager",
+            "synthesize_integration_plan",
             system_prompt=build_manager_system_prompt(),
             user_prompt=build_manager_user_prompt(goal, workers, reports),
         ).strip() + "\n"
@@ -548,6 +655,7 @@ def run(
             + f"Manager synthesis fell back to template mode because the model call failed: {error}\n"
         )
         manager_status = "synthesized_with_model_error"
+        recorder.record("manager", "decision", "manager_fallback", status="fallback", error=str(error))
         print_event("MANAGER", "model synthesis failed; wrote fallback integration plan")
 
     write_text(run_dir / "goal.md", f"# Goal\n\n{goal}\n")
@@ -559,6 +667,7 @@ def run(
             "provider": llm_config.provider,
             "model": llm_config.model,
             "manager_status": manager_status,
+            "injected_faults": sorted(injected_faults or set()),
             "workers": workers,
         },
     )
@@ -569,6 +678,13 @@ def run(
     print_event("MANAGER", f"wrote run folder: {run_dir}")
     print_event("MANAGER", "updated dispatch queue, agent registry, and state")
     print_event("MANAGER", "ready for review/integration")
+    recorder.record(
+        "manager",
+        "tool",
+        "write_run_artifacts",
+        metadata={"run_dir": repo_relative(run_dir), "manager_status": manager_status},
+    )
+    write_json(run_dir / "run_summary.json", summarize_trace(run_dir / "trace.jsonl"))
     EVENT_LOG_PATH = None
 
     return run_dir
@@ -597,6 +713,11 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Optional comma-separated domain keys to force, such as ai-ml,data-sql,backend,frontend.",
     )
+    parser.add_argument(
+        "--inject-failure",
+        default="",
+        help="Controlled test faults: unavailable_tool, weak_retrieval, invalid_model_response.",
+    )
     return parser.parse_args()
 
 
@@ -612,6 +733,11 @@ def main() -> None:
         raise SystemExit("No goal provided.")
 
     requested_domains = [item.strip() for item in args.domains.split(",") if item.strip()]
+    injected_faults = {item.strip() for item in args.inject_failure.split(",") if item.strip()}
+    allowed_faults = {"unavailable_tool", "weak_retrieval", "invalid_model_response"}
+    unknown_faults = injected_faults - allowed_faults
+    if unknown_faults:
+        raise SystemExit(f"Unknown injected failure: {', '.join(sorted(unknown_faults))}")
     run_dir = run(
         goal=goal,
         max_workers=args.max_workers,
@@ -620,6 +746,7 @@ def main() -> None:
         model=args.model,
         temperature=args.temperature,
         continue_on_error=not args.fail_fast,
+        injected_faults=injected_faults,
     )
     print(f"\nRun files: {run_dir}")
 

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "cross domain planning",
+    "goal": "Plan a document intelligence service with retrieval, an API, SQL analytics and deployment tests",
+    "max_workers": 5,
+    "domains": ["ai-ml", "backend", "data-sql", "testing", "devops"],
+    "expected_domains": ["ai-ml", "backend", "data-sql", "testing", "devops"]
+  },
+  {
+    "name": "unavailable tool",
+    "goal": "Plan a research assistant that searches a local document index",
+    "max_workers": 3,
+    "domains": ["research", "ai-ml", "testing"],
+    "expected_domains": ["research", "ai-ml", "testing"],
+    "fault": "unavailable_tool"
+  },
+  {
+    "name": "weak retrieval evidence",
+    "goal": "Plan an evidence grounded assistant for engineering reports",
+    "max_workers": 3,
+    "domains": ["research", "ai-ml", "testing"],
+    "expected_domains": ["research", "ai-ml", "testing"],
+    "fault": "weak_retrieval"
+  },
+  {
+    "name": "invalid model response",
+    "goal": "Plan a production data quality monitor with an operator dashboard",
+    "max_workers": 4,
+    "domains": ["data-sql", "backend", "frontend", "testing"],
+    "expected_domains": ["data-sql", "backend", "frontend", "testing"],
+    "fault": "invalid_model_response"
+  }
+]

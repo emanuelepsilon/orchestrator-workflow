@@ -3,11 +3,14 @@ from __future__ import annotations
 import json
 import os
 import socket
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from reliability import ModelCall, estimate_tokens
 
 
 class LLMError(RuntimeError):
@@ -103,6 +106,23 @@ class LLMClient:
         self.config = config
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
+        return self.generate_with_metrics(system_prompt, user_prompt).text
+
+    def generate_with_metrics(self, system_prompt: str, user_prompt: str) -> ModelCall:
+        started = time.perf_counter()
+        text = self._generate_text(system_prompt, user_prompt)
+        latency_ms = (time.perf_counter() - started) * 1000
+        input_tokens = estimate_tokens(system_prompt + "\n" + user_prompt)
+        output_tokens = estimate_tokens(text)
+        return ModelCall(
+            text=text,
+            latency_ms=latency_ms,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            estimated_cost_usd=self._estimate_cost(input_tokens, output_tokens),
+        )
+
+    def _generate_text(self, system_prompt: str, user_prompt: str) -> str:
         provider = self.config.provider
         if provider == "template":
             return self._template_response(system_prompt, user_prompt)
@@ -113,6 +133,15 @@ class LLMClient:
         if provider == "openai":
             return self._openai_compatible(system_prompt, user_prompt)
         raise LLMError(f"Unknown provider: {provider}")
+
+    def _estimate_cost(self, input_tokens: int, output_tokens: int) -> float | None:
+        if self.config.provider == "template":
+            return 0.0
+        input_rate = os.getenv("ORCHESTRATOR_INPUT_COST_PER_MILLION", "").strip()
+        output_rate = os.getenv("ORCHESTRATOR_OUTPUT_COST_PER_MILLION", "").strip()
+        if not input_rate or not output_rate:
+            return None
+        return (input_tokens * float(input_rate) + output_tokens * float(output_rate)) / 1_000_000
 
     def _template_response(self, system_prompt: str, user_prompt: str) -> str:
         return (
